@@ -60,9 +60,34 @@
     for (const m of mounts) {
       if (m.host.isConnected) continue;
       const anchor = m.findAnchor();
-      if (anchor) blockFlowAncestor(anchor).insertAdjacentElement('afterend', m.host);
+      if (!anchor) continue;
+      blockFlowAncestor(anchor).insertAdjacentElement('afterend', m.host);
+      // The shadow root doesn't inherit page styles; use the page's body-text font.
+      m.host.style.setProperty('--se-font', pageFont(anchor));
     }
     fitEdges();
+  }
+
+  // StreetEasy sets its content font on text elements, not on containers, so
+  // read it from the first visible text inside the anchor. Form controls are
+  // skipped: they use the browser's own font unless styled.
+  function textFont(anchor) {
+    const walker = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || !n.textContent.trim() || el.closest('button, select, textarea, option')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 2 && r.height > 2 && el.checkVisibility({ visibilityProperty: true })) return getComputedStyle(el).fontFamily;
+    }
+    return getComputedStyle(anchor).fontFamily;
+  }
+
+  // StreetEasy's design system names its body-text font in --ds-font (its
+  // --ds-primary-font is the heading face). Fall back to the anchor's text.
+  function pageFont(anchor) {
+    const ds = getComputedStyle(document.documentElement).getPropertyValue('--ds-font').trim();
+    const fallback = textFont(anchor);
+    return ds ? `${ds}, ${fallback}` : fallback;
   }
 
   // On narrow layouts some anchors are full-bleed; give a panel that spans the
@@ -102,16 +127,16 @@
       display: block;
       container-type: inline-size;
       font-family: var(--se-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif);
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.45;
-      color: #1f1f1f;
+      color: #1a1f2c;
       -webkit-font-smoothing: antialiased;
     }
     *, *::before, *::after { box-sizing: border-box; }
     h2, h3, p { margin: 0; }
     .panel { border-top: 1px solid #e3e3e3; border-bottom: 1px solid #e3e3e3; padding: 14px 0; margin-inline: var(--se-edge, 0px); }
-    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6a6a6a; }
-    .muted { color: #6a6a6a; }
+    .eyebrow { font-size: 12px; font-weight: 700; color: #62646a; }
+    .muted { color: #62646a; }
     .small { font-size: 12px; }
     .error { color: #a3261b; }
     button, select, input { font: inherit; color: inherit; margin: 0; }
@@ -121,7 +146,7 @@
     }
     .btn:hover { border-color: #6a6a6a; }
     .btn:disabled { cursor: default; color: #8a8a8a; border-color: #e3e3e3; }
-    .linkish { appearance: none; border: 0; background: none; padding: 0; color: #1f1f1f; text-decoration: underline; cursor: pointer; }
+    .linkish { appearance: none; border: 0; background: none; padding: 0; color: #1a1f2c; text-decoration: underline; cursor: pointer; }
     select, input[type="text"] {
       border: 1px solid #bdbdbd; border-radius: 4px; background-color: #fff; padding: 5px 9px; max-width: 100%;
     }
@@ -130,7 +155,7 @@
       background: #fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236a6a6a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;
     }
     .btn:focus-visible, .linkish:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
-      outline: 2px solid #1f1f1f; outline-offset: 2px;
+      outline: 2px solid #1a1f2c; outline-offset: 2px;
     }
     .skeleton { border-radius: 3px; background: #eeeeee; animation: se-pulse 1.4s ease-in-out infinite; }
     .spinner {
@@ -145,7 +170,6 @@
   /** A custom-element host with an open shadow root holding the base + panel CSS. */
   function createPanel(tagName, css) {
     const host = document.createElement(tagName);
-    if (document.body) host.style.setProperty('--se-font', getComputedStyle(document.body).fontFamily);
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${BASE_CSS}${css}</style><div class="mount"></div>`;
     return { host, root, mountEl: root.querySelector('.mount') };

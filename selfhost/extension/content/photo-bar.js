@@ -22,7 +22,7 @@
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
     .label { width: 150px; }
     .result { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .result strong { font-size: 15px; font-weight: 600; }
+    .result strong { font-size: 16px; font-weight: 600; }
     .status { flex-basis: 100%; font-size: 12px; }
     .status:empty { display: none; }
     @container (max-width: 520px) {

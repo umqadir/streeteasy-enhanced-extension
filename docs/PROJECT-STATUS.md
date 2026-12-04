@@ -6,7 +6,7 @@ Published artifacts: the public repo (umqadir/streeteasy-enhanced-extension), th
 
 Version 2.3.0 (December 2026) is committed to main; its GitHub release has not been created yet. The latest release is v2.2.2.
 
-Known gap: the bundled crime data runs through 2026-03-31. NYC Open Data had complaints through 2026-09-30 when checked on 2026-12-04; rerun `node scripts/compile-data.js` to refresh it.
+The bundled crime data runs through 2026-09-30, the latest date in NYC Open Data when compiled on 2026-12-04. To refresh it, run `node scripts/compile-data.js`; the historic dataset (qgea-i56i) can take several minutes to answer.
 
 ## Chrome Web Store submission
 

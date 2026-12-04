@@ -19,7 +19,7 @@ No accounts, analytics or tracking. Photo labels and estimates are kept in `chro
 
 ## How the numbers are computed
 
-**Crime.** NYPD complaints (NYC Open Data) are counted per NTA for the last 3, 12 or 24 months of the compiled data (currently through 2026-03-31). Counts are not annualized. Measures:
+**Crime.** NYPD complaints (NYC Open Data) are counted per NTA for the last 3, 12 or 24 months of the compiled data (currently through 2026-09-30). Counts are not annualized. Measures:
 
 - Ambient risk index (default): incidents per 100,000 people present on an average day, where people present = (16 × residents + 8 × workers) / 24. Residents are 2020 Census population; workers are Census LODES workplace jobs (2023).
 - Per 100,000 residents, per square mile of NTA area, and raw counts.

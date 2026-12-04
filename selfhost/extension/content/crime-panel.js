@@ -3,7 +3,8 @@
  * details column. Rendered in a Shadow DOM; all data is local (lib/utils.js).
  *
  * Per metric:  <name>                         <value> <unit>
- *              [track with position dot]      #rank of N · x.x× NYC rate
+ *              [track with position dot, full width        ]
+ *              #rank of N · x.x× NYC rate
  * The dot sits at the neighborhood's rank among all NYC NTAs for the selected
  * measure (left = lower crime).
  */
@@ -28,35 +29,28 @@
   const CSS = `
     :host { margin: 16px 0; }
     .head { margin-bottom: 10px; }
-    .place { font-size: 15px; font-weight: 600; margin-top: 2px; }
-    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 150px; column-gap: 16px; }
-    .scale { font-size: 11px; color: #8a8a8a; margin-bottom: 2px; }
-    .scale span { display: flex; justify-content: space-between; }
-    .metric { padding: 6px 0; row-gap: 5px; align-items: center; }
-    .name { font-weight: 600; }
-    .value { text-align: right; white-space: nowrap; }
-    .value strong { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .unit { font-size: 12px; color: #6a6a6a; }
-    .track { position: relative; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #8dbb9c, #dfc98d 55%, #d6948a); }
+    .place { font-size: 16px; font-weight: 600; margin-top: 2px; }
+    .scale { display: flex; justify-content: space-between; font-size: 12px; color: #62646a; margin-bottom: 2px; }
+    .metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; padding: 6px 0; align-items: baseline; }
+    .name { font-weight: 600; min-width: 0; }
+    .value { text-align: right; min-width: 0; }
+    .value strong { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .unit { font-size: 12px; color: #62646a; }
+    .track { grid-column: 1 / -1; align-self: center; position: relative; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #8dbb9c, #dfc98d 55%, #d6948a); }
     .track.empty { background: #e3e3e3; }
     .dot {
       position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%;
-      background: #fff; border: 2px solid #1f1f1f; transform: translateY(-50%);
+      background: #fff; border: 2px solid #1a1f2c; transform: translateY(-50%);
       left: calc((100% - 10px) * var(--p));
     }
-    .rank { font-size: 12px; color: #6a6a6a; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rank { grid-column: 1 / -1; font-size: 12px; color: #62646a; font-variant-numeric: tabular-nums; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .foot { margin-top: 10px; font-size: 12px; color: #6a6a6a; }
-    details { margin-top: 6px; font-size: 12px; color: #4a4a4a; }
-    summary { cursor: pointer; width: max-content; max-width: 100%; color: #1f1f1f; text-decoration: underline; }
+    .foot { margin-top: 10px; font-size: 12px; color: #62646a; }
+    details { margin-top: 6px; font-size: 12px; color: #62646a; }
+    summary { cursor: pointer; width: max-content; max-width: 100%; color: #1a1f2c; text-decoration: underline; }
     details p { margin-top: 6px; }
     .skeleton.title { width: 60%; height: 16px; margin-top: 4px; }
     .skeleton.row { height: 30px; margin: 8px 0; }
-    @container (max-width: 360px) {
-      .grid { grid-template-columns: minmax(0, 1fr); }
-      .scale { display: none; }
-      .value, .rank { text-align: left; }
-    }
   `;
 
   let panel = null;      // { host, root, mountEl }
@@ -92,7 +86,7 @@
     if (multiple) bits.push(`${multiple} NYC rate`);
     const p = m.riskRank && m.total > 1 ? (m.riskRank - 1) / (m.total - 1) : null;
     return `
-      <div class="grid metric">
+      <div class="metric">
         <span class="name">${label}</span>
         <span class="value"><strong>${escapeHtml(shown)}</strong> <span class="unit">${escapeHtml(unit)}</span></span>
         <span class="track${p === null ? ' empty' : ''}" aria-hidden="true">${p === null ? '' : `<span class="dot" style="--p:${p.toFixed(3)}"></span>`}</span>
@@ -131,7 +125,7 @@
     panel.mountEl.innerHTML = `
       <section class="panel" aria-label="Neighborhood crime statistics">
         ${head(`<h3 class="place">${escapeHtml(place)}</h3>`)}
-        <div class="grid scale" aria-hidden="true"><span><span>lower</span><span>higher</span></span></div>
+        <div class="scale" aria-hidden="true"><span>lower</span><span>higher</span></div>
         ${METRICS.map(([key, label]) => metricRow(key, label, stats, measure)).join('')}
         <div class="controls">
           <select class="measure" aria-label="Measure">${Object.values(stats.measureDefs).map(d => option(d, measure)).join('')}</select>

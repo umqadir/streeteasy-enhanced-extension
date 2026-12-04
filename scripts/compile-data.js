@@ -113,7 +113,7 @@ function fetchJSON(url) {
     // Escape the URL for shell and use single quotes to prevent variable expansion
     const escapedUrl = url.replace(/'/g, "'\\''");
     const result = execSync(
-      `curl -fsS --compressed --retry 3 --retry-delay 1 --max-time 120 '${escapedUrl}'`,
+      `curl -fsS --compressed --retry 3 --retry-delay 1 --max-time 600 '${escapedUrl}'`,
       {
       encoding: 'utf8',
       maxBuffer: 100 * 1024 * 1024 // 100MB buffer
