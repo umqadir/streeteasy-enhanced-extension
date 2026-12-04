@@ -1,20 +1,16 @@
 {
   "manifest_version": 3,
   "name": "SleepEasy",
-  "version": "2.2.2",
-  "description": "NYC crime stats and local photo-based room-size estimates for StreetEasy listings.",
+  "version": "2.3.0",
+  "description": "NYC neighborhood crime statistics and photo-based room-size estimates on StreetEasy listings.",
   "permissions": [
     "sidePanel",
-    "storage",
-    "activeTab"
+    "storage"
   ],
   "host_permissions": [
     "https://photos.zillowstatic.com/*",
-    "https://*.zillowstatic.com/*",
-    "https://images.streeteasy.com/*",
     "https://huggingface.co/*",
     "https://*.hf.co/*",
-    "https://cdn-lfs.huggingface.co/*",
     "http://127.0.0.1/*",
     "http://localhost/*"
   ],
@@ -42,26 +38,16 @@
     },
     {
       "matches": [
-        "https://streeteasy.com/building/*",
-        "https://streeteasy.com/rental/*",
-        "https://streeteasy.com/sale/*",
-        "https://*.streeteasy.com/building/*",
-        "https://*.streeteasy.com/rental/*",
-        "https://*.streeteasy.com/sale/*"
+        "https://streeteasy.com/*",
+        "https://*.streeteasy.com/*"
       ],
       "js": [
         "lib/geo-utils.js",
         "lib/utils.js",
+        "content/common.js",
         "content/coordinates-extractor.js",
-        "content/ui-injector.js",
-        "content/main.js",
-        "content/sqft/listing-context.js",
-        "content/sqft/content-bridge.js",
-        "content/sqft/photo-overlay.js"
-      ],
-      "css": [
-        "ui/inline-module.css",
-        "content/sqft/photo-overlay.css"
+        "content/crime-panel.js",
+        "content/photo-bar.js"
       ],
       "run_at": "document_idle"
     }

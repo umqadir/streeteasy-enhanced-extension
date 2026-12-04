@@ -1,21 +1,36 @@
 # SleepEasy
 
-Chrome extension (Manifest V3) for StreetEasy NYC listings. Adds two things to the listing page:
+Chrome extension (Manifest V3) for StreetEasy listing pages in New York City. It adds two things to a listing:
 
-- **Neighborhood crime statistics.** Coordinates from the page are mapped to the NYC Neighborhood Tabulation Area by client-side point-in-polygon, then looked up against precompiled NYPD complaint statistics. Data ships with the extension; no network calls.
-- **Photo area estimates** from listing photos. Analyze a photo, optionally label it with a room name, and view that photo's floor-area estimate. The model runs **in your browser** with WebGPU and CPU fallback. Photos are analyzed on your device.
-
-NYC only. No accounts, no analytics, no tracking.
+- **Neighborhood crime statistics.** The listing's map coordinates, read from the page, are matched to its NYC Neighborhood Tabulation Area (NTA). A panel in the listing details shows murder, felony assault and property crime for that NTA, ranked against the 197 NTAs in the data and compared with the citywide rate.
+- **Floor area from a photo.** A row under the photo gallery estimates the floor area of the photo on screen. Results and optional room labels are listed in the extension's side panel.
 
 ## Install
 
-Download `sleepeasy-extension.zip` from the [latest release](https://github.com/umqadir/streeteasy-enhanced-extension/releases/latest), unzip it, open `chrome://extensions`, enable Developer mode, and Load unpacked → select the `extension` folder.
+Download `sleepeasy-extension.zip` from the [latest release](https://github.com/umqadir/streeteasy-enhanced-extension/releases/latest), unzip it, open `chrome://extensions`, turn on Developer mode, click Load unpacked and select the `extension` folder.
 
-Both features work as-is. Photo area estimates run on-device; the model files (~150 MB) download once from Hugging Face and are cached.
+## What leaves your computer
 
-### Optional local backend
+- **Crime statistics:** nothing. The data ships with the extension.
+- **Floor area:** the first estimate downloads two model files from Hugging Face (`huggingface.co`, served from `*.hf.co`): MoGe-2 ViT-S (141 MB) and SegFormer-B0 ADE20K (15 MB). They are cached in the browser. Each estimate downloads the listing photo from `photos.zillowstatic.com`, the image server StreetEasy uses, and analyzes it in the side panel with onnxruntime-web (WebGPU, or WebAssembly on the CPU). Nothing else is sent.
+- **Optional local backend:** contacted only if you select it in the side panel settings (see below).
 
-The optional local Python backend can run single-photo estimates outside Chrome. Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and local model weights.
+No accounts, analytics or tracking. Photo labels and estimates are kept in `chrome.storage.local`.
+
+## How the numbers are computed
+
+**Crime.** NYPD complaints (NYC Open Data) are counted per NTA for the last 3, 12 or 24 months of the compiled data (currently through 2026-03-31). Counts are not annualized. Measures:
+
+- Ambient risk index (default): incidents per 100,000 people present on an average day, where people present = (16 × residents + 8 × workers) / 24. Residents are 2020 Census population; workers are Census LODES workplace jobs (2023).
+- Per 100,000 residents, per square mile of NTA area, and raw counts.
+
+Rank 1 is the lowest value among NTAs. "× NYC rate" divides the NTA's value by the citywide value computed from citywide totals. Data is compiled by `scripts/compile-data.js` (crime, boundaries) and `scripts/compile-nta-exposure.py` (residents and workers).
+
+**Floor area.** SegFormer-B0 segments the floor, MoGe-2 predicts metric 3D points, a plane is fitted to the floor, and the room layout is completed out to the walls when the walls can be fitted with enough confidence; otherwise the estimate is the visible floor area. It only makes sense for photos of a room's interior; exteriors, terraces and floor plans produce meaningless numbers. No accuracy benchmark is included in this repository; treat estimates as approximate.
+
+## Optional local backend
+
+`selfhost/` contains a Python server that runs the single-photo estimate on your computer instead of in the browser. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and downloads its own model weights; see [selfhost/README.md](selfhost/README.md).
 
 ```bash
 cd selfhost
@@ -23,22 +38,16 @@ bash scripts/install.sh
 bash scripts/start_backend.sh   # http://127.0.0.1:8787
 ```
 
-In the side panel settings, set Analysis to use the local backend. See [selfhost/README.md](selfhost/README.md).
+Then open the side panel settings and choose "Local backend". The extension sends the backend the photo's URL; the backend downloads the photo and returns an estimate.
 
-## How it works
+## Building the packages
 
-Crime: listing coordinates → NYC NTA via point-in-polygon → precompiled per-NTA statistics (NYPD complaints, 2020 Census population, LODES workplace counts), computed client-side. Compiled by `scripts/compile-data.js` and `scripts/compile-nta-exposure.py`. Current data through 2026-03-31.
+```bash
+bash scripts/build-extension.sh
+```
 
-Photo area: floor segmentation (SegFormer) → metric depth (MoGe-2) → floor-plane fit → wall-to-wall layout completion (Manhattan wall-plane fit, with visible-floor fallback). The in-browser path runs both models as ONNX via onnxruntime-web (WebGPU, WASM fallback).
-
-## Accuracy
-
-Estimates are approximate. The model completes the visible photo to its walls when the layout is confident and otherwise falls back to visible floor; error varies with viewing angle and room. Research project; accuracy is not guaranteed.
-
-## Privacy
-
-Crime statistics are fully client-side. Listing photos are fetched and analyzed on-device; the CV model weights download once from Hugging Face. The optional local backend contacts only `127.0.0.1`. No listing or personal data is collected or transmitted.
+Writes two zips to `dist/`: `sleepeasy-extension.zip` (an `extension/` folder for Load unpacked) and `sleepeasy-chrome-store-v<version>.zip` (manifest at the root, without the `localhost` host permissions, for the Chrome Web Store).
 
 ## License
 
-MIT. Bundled models retain their own licenses. Not affiliated with StreetEasy, Zillow Group, the NYPD, or the City of New York.
+MIT. The models keep their own licenses. Not affiliated with StreetEasy, Zillow Group, the NYPD, or the City of New York.

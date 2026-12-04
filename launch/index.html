@@ -6,11 +6,11 @@
 
   <title>SleepEasy — Chrome extension for StreetEasy (NYC)</title>
   <meta name="description"
-        content="Chrome extension that adds neighborhood crime statistics and photo-based room square-footage estimates to StreetEasy NYC listings. Open source; runs on your device." />
+        content="Chrome extension that adds NYC neighborhood crime statistics and photo-based room-size estimates to StreetEasy listing pages. Open source." />
 
   <meta property="og:title" content="SleepEasy — Chrome extension for StreetEasy (NYC)" />
   <meta property="og:description"
-        content="Neighborhood crime statistics and room square-footage estimates on StreetEasy NYC listings. Open source, runs on your device." />
+        content="NYC neighborhood crime statistics and photo-based room-size estimates on StreetEasy listing pages. Open source." />
   <meta property="og:type" content="website" />
 
   <link rel="icon" href="./assets/icon.png" />
@@ -42,9 +42,8 @@
       <p class="eyebrow reveal">Chrome extension · StreetEasy · NYC</p>
       <h1 class="reveal d1">Crime stats and room<br />sizes for StreetEasy.</h1>
       <p class="lead reveal d2">
-        Neighborhood crime statistics and photo-based room square-footage
-        estimates, added to StreetEasy NYC listing pages. Open source. Runs on
-        your device.
+        Adds neighborhood crime statistics and a photo-based floor-area estimate
+        to StreetEasy listing pages in New York City. Open source.
       </p>
       <div class="actions reveal d3">
         <a class="btn primary" href="https://github.com/umqadir/streeteasy-enhanced-extension/releases/latest">Download for Chrome</a>
@@ -53,15 +52,10 @@
     </section>
 
     <figure class="module-figure reveal d4">
-      <div class="module" role="img" aria-label="SleepEasy crime module">
-        <div class="m-head">
-          <div>
-            <div class="m-label">Crime</div>
-            <div class="m-place">Upper East Side-Yorkville, Manhattan</div>
-          </div>
-          <span class="m-info">i</span>
-        </div>
-        <div class="m-scale"><span>lower crime</span><span>higher crime</span></div>
+      <div class="module" role="img" aria-label="SleepEasy crime panel">
+        <div class="m-label">Neighborhood crime</div>
+        <div class="m-place">Upper East Side-Yorkville, Manhattan</div>
+        <div class="m-scale"><span>lower</span><span>higher</span></div>
 
         <div class="m-metric">
           <div class="m-line"><span class="m-name">Felony assault</span><span class="m-value"><strong>247.3</strong> <em>/ 100k present</em></span></div>
@@ -80,44 +74,53 @@
           <span class="m-select">Ambient risk index ▾</span>
           <span class="m-select">Last 24 months ▾</span>
         </div>
-        <div class="m-foot">NYPD complaints via NYC Open Data · through Mar 31, 2026</div>
+        <div class="m-foot">NYPD complaints via NYC Open Data, through Mar 31, 2026</div>
       </div>
-      <figcaption>The crime module, inline on a listing.</figcaption>
+      <figcaption>The crime panel for a listing on East End Avenue.</figcaption>
     </figure>
 
     <section class="chapter" id="crime">
       <p class="eyebrow">Crime statistics</p>
       <h2>Per-neighborhood crime, ranked across NYC.</h2>
       <p>
-        Coordinates from the listing page are mapped to the official NYC
-        Neighborhood Tabulation Area by point-in-polygon. The module shows
-        murder, felony assault, and property crime, each ranked against all 197
-        neighborhoods. The default measure is an ambient risk index — incidents
-        per 100,000 people present (residents plus daytime workers). Per-resident
-        rate, density, and raw counts are also available, across 3-, 12-, and
-        24-month windows.
+        The listing's map coordinates, read from the page, are matched to its
+        NYC Neighborhood Tabulation Area. The panel shows murder, felony assault
+        and property crime for that neighborhood, ranked against the 197
+        neighborhoods in the data and compared with the citywide rate.
       </p>
       <p>
-        Data ships inside the extension, compiled from NYPD complaint records on
-        NYC Open Data. No lookups over the network.
+        The default measure is an ambient risk index: incidents per 100,000
+        people present on an average day, counting residents (2020 Census) for
+        16 hours a day and people who work in the neighborhood (Census LODES
+        workplace jobs) for 8. Incidents per 100,000 residents, per square mile,
+        and raw counts are also available, over the last 3, 12 or 24 months of
+        data. Counts are not annualized.
       </p>
-      <ul class="facts">
-        <li><strong>197</strong> neighborhoods</li>
-        <li><strong>4</strong> measures</li>
-        <li><strong>0</strong> network requests</li>
-      </ul>
+      <p>
+        The data is compiled from NYPD complaint records on NYC Open Data and
+        ships inside the extension. This feature makes no network requests.
+      </p>
     </section>
 
     <section class="chapter" id="sqft">
-      <p class="eyebrow">Square footage</p>
-      <h2>Room square footage from listing photos.</h2>
+      <p class="eyebrow">Room size</p>
+      <h2>Floor area from a listing photo.</h2>
       <p>
-        Group a listing's photos into rooms; the extension estimates each floor
-        area with a computer-vision pipeline that runs in your browser. Semantic
-        segmentation isolates the floor, a metric-depth model recovers geometry,
-        and the room is completed out to its walls — recovering floor hidden by
-        furniture — all on your device (WebGPU, with a CPU fallback). An optional
-        local backend adds a higher-accuracy multi-photo mode.
+        Under the listing's photo gallery, “Estimate floor area” estimates the
+        floor area of the photo on screen. A segmentation model (SegFormer-B0)
+        finds the floor, a depth model (MoGe-2) recovers metric 3D geometry, and
+        the floor is extended out to the walls where the room's layout can be
+        inferred; otherwise the estimate covers the visible floor only. It is
+        meant for interior room photos; exteriors and floor plans give
+        meaningless numbers. Labels such as “Bedroom” only organize photos in
+        the side panel.
+      </p>
+      <p>
+        The models run in your browser, in the extension's side panel, using
+        WebGPU or WebAssembly on the CPU. The first estimate downloads the two
+        model files (about 156&nbsp;MB) from Hugging Face; they are then cached.
+        The photo is downloaded from the image server StreetEasy uses
+        (<code>photos.zillowstatic.com</code>) and analyzed on your computer.
       </p>
 
       <div class="triptych">
@@ -126,17 +129,10 @@
         <figure><img src="./assets/floor-topdown-reconstruction.png" alt="Reconstructed top-down floor plan" loading="lazy" /><figcaption>Top-down floor</figcaption></figure>
       </div>
 
-      <table class="accuracy">
-        <thead>
-          <tr><th>Pipeline</th><th>Hardware</th><th>Error</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Multi-photo (DUSt3R camera fusion)</td><td>NVIDIA GPU</td><td><strong>5.4%</strong></td></tr>
-          <tr><td>Single-image, wall-to-wall completion</td><td>Any machine</td><td>~5&ndash;12%</td></tr>
-          <tr><td>Single-image, visible floor (fallback)</td><td>Any machine</td><td>~30%</td></tr>
-        </tbody>
-      </table>
-      <p class="fineprint">266&nbsp;sqft benchmark room; single-image error varies with viewing angle and room. Estimates are approximate; research project, accuracy not guaranteed.</p>
+      <p class="fineprint">
+        No accuracy benchmark is published with this project. Estimates are
+        approximate and vary with camera angle, furniture and room shape.
+      </p>
     </section>
 
     <section class="chapter" id="install">
@@ -144,25 +140,26 @@
       <h2>Install.</h2>
 
       <div class="path">
-        <h3>Both features <span>— no dependencies</span></h3>
         <ol>
           <li>Download <a href="https://github.com/umqadir/streeteasy-enhanced-extension/releases/latest/download/sleepeasy-extension.zip">sleepeasy-extension.zip</a> and unzip it</li>
-          <li>Open <code>chrome://extensions</code>, enable Developer mode</li>
-          <li>Load unpacked → the unzipped <code>extension</code> folder</li>
+          <li>Open <code>chrome://extensions</code> and turn on Developer mode</li>
+          <li>Click Load unpacked and select the unzipped <code>extension</code> folder</li>
           <li>Open a StreetEasy listing</li>
         </ol>
-        <p class="fineprint">Crime stats and room sizes both work on-device. The room-size model (~150&nbsp;MB) downloads once on first use and is cached.</p>
+        <p class="fineprint">Both features work with nothing else installed.</p>
       </div>
 
       <div class="path">
-        <h3>Optional: local backend <span>— multi-photo mode</span></h3>
+        <h3>Optional: local Python backend</h3>
         <pre><code>git clone https://github.com/umqadir/streeteasy-enhanced-extension.git
 cd streeteasy-enhanced-extension/selfhost
-bash scripts/install.sh        <span class="comment"># python env + ~4 GB of model weights</span>
+bash scripts/install.sh
 bash scripts/start_backend.sh  <span class="comment"># http://127.0.0.1:8787</span></code></pre>
         <p class="fineprint">
-          Requires <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.
-          Runs on any machine; an NVIDIA GPU enables multi-photo mode. See
+          Runs the same single-photo estimate in Python on your computer instead
+          of in the browser. Requires
+          <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>
+          and downloads its own model weights. See
           <a href="https://github.com/umqadir/streeteasy-enhanced-extension/blob/main/selfhost/README.md">selfhost/README</a>.
         </p>
       </div>
@@ -170,14 +167,14 @@ bash scripts/start_backend.sh  <span class="comment"># http://127.0.0.1:8787</sp
 
     <section class="chapter" id="privacy">
       <p class="eyebrow">Privacy</p>
-      <h2>Runs on your device.</h2>
-      <p>
-        No accounts, no analytics, no tracking. Crime lookups run against data
-        bundled in the extension; photo analysis contacts only
-        <code>127.0.0.1</code>. MIT-licensed and
-        <a href="https://github.com/umqadir/streeteasy-enhanced-extension">open source</a>.
-        <a href="./privacy.html">Privacy policy</a>.
-      </p>
+      <h2>What leaves your computer.</h2>
+      <ul class="plain">
+        <li>Crime statistics: nothing. The data is bundled with the extension.</li>
+        <li>Room size: the extension downloads the model files from Hugging Face (once) and the listing photo from <code>photos.zillowstatic.com</code>. These are plain file downloads; no other data is sent.</li>
+        <li>Local backend: only if you select it in the side panel settings, the extension sends the photo's address to the backend on your own computer (<code>127.0.0.1:8787</code>), which downloads the photo and runs the estimate.</li>
+        <li>No accounts, analytics or tracking. Photo labels and estimates are stored in your browser.</li>
+      </ul>
+      <p><a href="./privacy.html">Privacy policy</a>.</p>
     </section>
 
     <section class="chapter" id="faq">
@@ -188,11 +185,7 @@ bash scripts/start_backend.sh  <span class="comment"># http://127.0.0.1:8787</sp
       </details>
       <details>
         <summary>Data sources</summary>
-        <p>NYPD complaint records on NYC Open Data, joined with NYC neighborhood boundaries, 2020 Census population, and Census LODES workplace counts. Compiled offline by the scripts in the repository.</p>
-      </details>
-      <details>
-        <summary>Why square footage needs a separate install</summary>
-        <p>It runs computer-vision models that can't ship inside a browser extension. Running them locally also keeps the photos on your machine.</p>
+        <p>NYPD complaint records on NYC Open Data, joined with NYC Neighborhood Tabulation Area boundaries, 2020 Census population, and Census LODES workplace job counts. Compiled offline by the scripts in the repository.</p>
       </details>
     </section>
 
@@ -201,8 +194,8 @@ bash scripts/start_backend.sh  <span class="comment"># http://127.0.0.1:8787</sp
   <footer class="footer">
     <p>
       Independent project, not affiliated with StreetEasy, Zillow Group, the NYPD,
-      or the City of New York. Crime statistics are informational; past incidence
-      does not predict future safety.
+      or the City of New York. Crime statistics are informational; past incidents
+      do not predict future safety.
     </p>
     <p>
       <a href="https://github.com/umqadir/streeteasy-enhanced-extension">GitHub</a> ·

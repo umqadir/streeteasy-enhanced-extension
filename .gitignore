@@ -26,3 +26,6 @@ extension.pem
 
 # Backend runtime
 selfhost/backend/.runtime/
+
+# Local review screenshots
+_review/

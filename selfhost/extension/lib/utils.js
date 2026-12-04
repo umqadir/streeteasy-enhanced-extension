@@ -26,8 +26,9 @@ const TIME_WINDOW_DEFS = {
 };
 
 /**
- * Average people present in an NTA, approximated with a simple day/night
- * split: residents counted 16h/day, workers 8h/day.
+ * Average number of people present in an NTA over a day: residents counted
+ * for 16 hours, people who work there (LODES workplace jobs) for 8 hours.
+ * This is the denominator of the ambient risk index.
  */
 function computeAmbientPopulation(population, jobsWac) {
   const pop = Number(population) || 0;
@@ -136,11 +137,7 @@ async function fetchCrimeStats(lat, lon, timeWindow = CONFIG.DEFAULT_TIME_WINDOW
       metrics,
       city,
       timeWindow,
-      dataGenerated: crimeStatsManager?.data?.generated || null,
       dataThrough: stats.dataThrough,
-      computedAt: new Date().toISOString(),
-      comparisons: (await crimeStatsManager.getComparisons(timeWindow, nta.borough)) || { nycAverage: {} },
-      methodologyVersion: stats.methodologyVersion,
       measureDefs: MEASURE_DEFS,
       timeWindowDefs: TIME_WINDOW_DEFS
     };

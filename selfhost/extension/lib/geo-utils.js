@@ -236,12 +236,6 @@ class NTALookup {
 
     return null;
   }
-
-  async getNTA(ntaId) {
-    if (!(await this.load())) return null;
-    const nta = this.boundaries[ntaId];
-    return nta ? { id: nta.id, name: nta.name, borough: nta.borough } : null;
-  }
 }
 
 /**
@@ -274,31 +268,7 @@ class CrimeStatsManager {
     const ntaStats = windowStats[ntaId];
     if (!ntaStats) return null;
 
-    return {
-      metrics: ntaStats,
-      timeWindow,
-      dataThrough: this.data.dataThrough,
-      comparisons: this.data.comparisons[timeWindow],
-      methodologyVersion: this.data.methodologyVersion
-    };
-  }
-
-  async getComparisons(timeWindow = '24m', borough = null) {
-    if (!(await this.load())) return null;
-
-    const comparisons = this.data.comparisons[timeWindow];
-    if (!comparisons) return null;
-
-    const result = { nycAverage: comparisons.nycAverage };
-    if (borough && comparisons.boroughAverage && comparisons.boroughAverage[borough]) {
-      result.boroughAverage = comparisons.boroughAverage[borough];
-    }
-    return result;
-  }
-
-  async getDataDate() {
-    if (!(await this.load())) return null;
-    return this.data.dataThrough;
+    return { metrics: ntaStats, dataThrough: this.data.dataThrough };
   }
 }
 
@@ -309,7 +279,6 @@ class CrimeStatsManager {
 class NTAExposureManager {
   constructor() {
     this.exposures = null;
-    this.meta = null;
     this._loader = new JsonResourceLoader('data/nta-exposure.json');
   }
 
@@ -318,11 +287,6 @@ class NTAExposureManager {
     try {
       const data = await this._loader.load();
       this.exposures = data.exposures || null;
-      this.meta = {
-        generatedAt: data.generatedAt || null,
-        populationYear: data.populationYear || null,
-        lodesYear: data.lodesYear || null
-      };
       SleepEasyLog.debug(`[SleepEasy] NTA exposure loaded (${this.exposures ? Object.keys(this.exposures).length : 0} NTAs)`);
       return true;
     } catch (error) {
@@ -330,25 +294,9 @@ class NTAExposureManager {
       return false;
     }
   }
-
-  async getExposure(ntaId) {
-    if (!(await this.load())) return null;
-    return this.exposures?.[ntaId] || null;
-  }
 }
 
 // Singletons shared by the content scripts
 const ntaLookup = new NTALookup();
 const crimeStatsManager = new CrimeStatsManager();
 const ntaExposureManager = new NTAExposureManager();
-
-if (typeof window !== 'undefined') {
-  window.NTALookup = NTALookup;
-  window.CrimeStatsManager = CrimeStatsManager;
-  window.NTAExposureManager = NTAExposureManager;
-  window.ntaLookup = ntaLookup;
-  window.crimeStatsManager = crimeStatsManager;
-  window.ntaExposureManager = ntaExposureManager;
-  window.pointInPolygon = pointInPolygon;
-  window.pointInGeometry = pointInGeometry;
-}

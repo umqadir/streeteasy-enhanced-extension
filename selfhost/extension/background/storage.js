@@ -1,133 +1,81 @@
 /**
- * SleepEasy listing/photo storage.
+ * SleepEasy listing/photo storage (chrome.storage.local).
  *
- * Stored area estimates are photo-level. A label is only an optional room name
- * for organizing a photo; it does not merge multiple photos into one estimate.
+ * Estimates are per photo. A label is only an optional room name for
+ * organizing photos; it never merges photos into one estimate.
+ *
+ *   area:listings        { [listingId]: { id, url, address, createdAt, updatedAt } }
+ *   area:photos:<id>     [ { id, photoUrl, position, label, estimatedSqft, pipeline,
+ *                            analyzedAt, error, errorAt } ]
  */
 
+const LISTINGS_KEY = 'area:listings';
+const photosKey = (listingId) => `area:photos:${listingId}`;
+
+async function get(key, fallback) {
+  const result = await chrome.storage.local.get(key);
+  return result[key] ?? fallback;
+}
+
+async function set(key, value) {
+  await chrome.storage.local.set({ [key]: value });
+}
+
 export class ListingStorage {
-  async _get(key) {
-    const result = await chrome.storage.local.get(key);
-    return result[key] ?? null;
-  }
-
-  async _set(key, value) {
-    await chrome.storage.local.set({ [key]: value });
-  }
-
-  async _remove(key) {
-    await chrome.storage.local.remove(key);
-  }
-
-  _photosKey(id) { return `area:photos:${id}`; }
-  _positionsKey(id) { return `area:positions:${id}`; }
-
-  async getListingsIndex() {
-    return (await this._get('area:listings')) || {};
-  }
-
   async getListings() {
-    const idx = await this.getListingsIndex();
-    return Object.values(idx).sort((a, b) => b.updatedAt - a.updatedAt);
+    const index = await get(LISTINGS_KEY, {});
+    return Object.values(index).sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
   async getListing(listingId) {
-    const idx = await this.getListingsIndex();
-    return idx[listingId] || null;
+    return (await get(LISTINGS_KEY, {}))[listingId] || null;
   }
 
-  async saveListing(listing) {
-    const idx = await this.getListingsIndex();
-    idx[listing.id] = listing;
-    await this._set('area:listings', idx);
-  }
-
-  async ensureListing(listingId, url, address) {
-    let listing = await this.getListing(listingId);
-    if (!listing) {
-      listing = {
-        id: listingId,
-        url: url || '',
-        address: address || null,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-      await this.saveListing(listing);
-    }
-    return listing;
-  }
-
-  async _touchListing(listingId) {
-    const listing = await this.getListing(listingId);
-    if (listing) {
-      listing.updatedAt = Date.now();
-      await this.saveListing(listing);
-    }
-  }
-
-  async deleteListing(listingId) {
-    const idx = await this.getListingsIndex();
-    delete idx[listingId];
-    await this._set('area:listings', idx);
-    await this._remove(this._photosKey(listingId));
-    await this._remove(this._positionsKey(listingId));
+  async _touchListing(listingId, { url, address } = {}) {
+    const index = await get(LISTINGS_KEY, {});
+    const now = Date.now();
+    const listing = index[listingId] || { id: listingId, url: '', address: null, createdAt: now };
+    if (url) listing.url = url;
+    if (address) listing.address = address;
+    listing.updatedAt = now;
+    index[listingId] = listing;
+    await set(LISTINGS_KEY, index);
   }
 
   async getPhotos(listingId) {
-    return (await this._get(this._photosKey(listingId))) || [];
+    return get(photosKey(listingId), []);
   }
 
   async getPhoto(listingId, photoId) {
-    const photos = await this.getPhotos(listingId);
-    return photos.find(p => p.id === photoId) || null;
+    return (await this.getPhotos(listingId)).find(p => p.id === photoId) || null;
   }
 
-  async findPhotoByUrl(listingId, photoUrl) {
-    const photos = await this.getPhotos(listingId);
-    return photos.find(p => p.photoUrl === photoUrl) || null;
+  async _savePhotos(listingId, photos, listingInfo) {
+    await set(photosKey(listingId), photos);
+    await this._touchListing(listingId, listingInfo);
   }
 
-  async _savePhotos(listingId, photos) {
-    await this._set(this._photosKey(listingId), photos);
-    await this._touchListing(listingId);
-  }
-
-  async savePhoto(listingId, photoUrl, label = '') {
+  /** Add a photo (or update the existing one with the same URL). Label is set only when given. */
+  async savePhoto(listingId, { photoUrl, position = null, label, listingUrl, address }) {
     const photos = await this.getPhotos(listingId);
-    const existing = photos.find(p => p.photoUrl === photoUrl);
-    const cleanLabel = String(label || '').trim();
-
-    if (existing) {
-      existing.label = cleanLabel;
-      await this._savePhotos(listingId, photos);
-      return existing;
+    let photo = photos.find(p => p.photoUrl === photoUrl);
+    if (!photo) {
+      photo = { id: crypto.randomUUID(), photoUrl, position, label: '', estimatedSqft: null, pipeline: null, analyzedAt: null, error: null, errorAt: null };
+      photos.push(photo);
     }
-
-    const photo = {
-      id: crypto.randomUUID(),
-      listingId,
-      photoUrl,
-      label: cleanLabel,
-      estimatedSqft: null,
-      pipeline: null,
-      analyzedAt: null,
-    };
-    photos.push(photo);
-    await this._savePhotos(listingId, photos);
+    if (position) photo.position = position;
+    if (label !== undefined) photo.label = String(label || '').trim();
+    await this._savePhotos(listingId, photos, { url: listingUrl, address });
     return photo;
   }
 
   async updatePhoto(listingId, photoId, updates) {
     const photos = await this.getPhotos(listingId);
-    const idx = photos.findIndex(p => p.id === photoId);
-    if (idx === -1) return null;
-    Object.assign(photos[idx], updates);
+    const photo = photos.find(p => p.id === photoId);
+    if (!photo) return null;
+    Object.assign(photo, updates);
     await this._savePhotos(listingId, photos);
-    return photos[idx];
-  }
-
-  async labelPhoto(listingId, photoId, label) {
-    return this.updatePhoto(listingId, photoId, { label: String(label || '').trim() });
+    return photo;
   }
 
   async deletePhoto(listingId, photoId) {
@@ -135,45 +83,15 @@ export class ListingStorage {
     await this._savePhotos(listingId, photos);
   }
 
-  async updatePhotoEstimate(listingId, photoId, sqft, pipeline) {
-    await this.updatePhoto(listingId, photoId, {
-      estimatedSqft: sqft,
-      pipeline,
-      analyzedAt: Date.now(),
-    });
-  }
-
-  async getLabels(listingId) {
-    const labels = new Set();
-    for (const photo of await this.getPhotos(listingId)) {
-      const label = String(photo.label || '').trim();
-      if (label) labels.add(label);
-    }
-    return [...labels].sort((a, b) => a.localeCompare(b));
-  }
-
   async getAnnotations(listingId) {
-    const photos = await this.getPhotos(listingId);
-    const positions = await this.getPhotoPositions(listingId);
-
-    return photos.map(photo => ({
-      photoUrl: photo.photoUrl,
+    return (await this.getPhotos(listingId)).map(photo => ({
       photoId: photo.id,
+      photoUrl: photo.photoUrl,
       label: photo.label || '',
       sqft: photo.estimatedSqft,
-      pipeline: photo.pipeline || null,
       analyzedAt: photo.analyzedAt || null,
-      position: positions[photo.photoUrl] || null,
+      error: photo.error || null,
+      errorAt: photo.errorAt || null,
     }));
-  }
-
-  async getPhotoPositions(listingId) {
-    return (await this._get(this._positionsKey(listingId))) || {};
-  }
-
-  async setPhotoPositions(listingId, positionsMap) {
-    const existing = await this.getPhotoPositions(listingId);
-    Object.assign(existing, positionsMap);
-    await this._set(this._positionsKey(listingId), existing);
   }
 }

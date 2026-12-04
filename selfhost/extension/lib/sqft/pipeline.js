@@ -1,11 +1,12 @@
-// In-browser single-image room-area pipeline.
-// MoGe-2 (metric geometry) + SegFormer (floor mask), both via onnxruntime-web
-// WebGPU, then RANSAC plane + alpha-shape area. Runs in an extension page
-// (offscreen document) with WebGPU; model weights are fetched once and cached.
+// In-browser single-image room-area pipeline, run from the side panel.
+// MoGe-2 (metric geometry) + SegFormer (floor mask) via onnxruntime-web
+// (WebGPU, WASM fallback), then floor-plane fit and wall-to-wall layout
+// completion. Model weights download once from Hugging Face and are kept in
+// CacheStorage; the runtime itself (JS + WASM) ships in lib/ort/.
 
 import * as ort from '../ort/ort.webgpu.min.mjs';
 import { completeLayout, computeFloorArea } from './geometry.js';
-import { segmentClasses } from './seg-onnx.js';
+import { segmentClasses, FLOOR_CLASSES } from './seg-onnx.js';
 import { runMoge } from './moge-onnx.js';
 
 // ORT loads its wasm from the packaged lib/ort/ directory (no remote code).
@@ -20,10 +21,6 @@ const MODELS = {
 let _mogeSession = null;
 let _segSession = null;
 let _backend = null; // 'webgpu' | 'wasm'
-let _forceWasm = false;
-
-/** Force the WASM execution provider (used in contexts where WebGPU is unreliable). */
-export function setForceWasm(v) { _forceWasm = !!v; }
 
 async function createSession(url) {
   // Cache the fetched weights in CacheStorage so first-run download is one-time.
@@ -36,7 +33,7 @@ async function createSession(url) {
   } catch {
     buf = await (await fetch(url)).arrayBuffer();
   }
-  const providers = (!_forceWasm && navigator.gpu) ? ['webgpu', 'wasm'] : ['wasm'];
+  const providers = navigator.gpu ? ['webgpu', 'wasm'] : ['wasm'];
   const session = await ort.InferenceSession.create(buf, {
     executionProviders: providers,
     graphOptimizationLevel: 'all',
@@ -50,7 +47,7 @@ export async function ensureReady(onProgress = () => {}) {
   _segSession = _segSession || await createSession(MODELS.seg);
   onProgress('loading-depth');
   _mogeSession = _mogeSession || await createSession(MODELS.moge);
-  _backend = (!_forceWasm && navigator.gpu) ? 'webgpu' : 'wasm';
+  _backend = navigator.gpu ? 'webgpu' : 'wasm';
   return { backend: _backend };
 }
 
@@ -70,7 +67,7 @@ export async function estimate(imgEl, { tokens = 1800, maxSide = 644 } = {}) {
 
   const seg = await segmentClasses(ort, _segSession, imgEl, moge.H, moge.W);
   const floor = new Uint8Array(moge.H * moge.W);
-  for (let p = 0; p < floor.length; p++) floor[p] = (seg[p] === 3 || seg[p] === 28) ? 1 : 0;
+  for (let p = 0; p < floor.length; p++) floor[p] = FLOOR_CLASSES.has(seg[p]) ? 1 : 0;
   timings.segMs = Math.round(performance.now() - t); t = performance.now();
 
   const area = computeFloorArea({
