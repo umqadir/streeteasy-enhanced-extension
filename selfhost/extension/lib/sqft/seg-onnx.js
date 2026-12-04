@@ -4,7 +4,7 @@
 const MEAN = [0.485, 0.456, 0.406];
 const STD = [0.229, 0.224, 0.225];
 const SEG_SIZE = 512;
-const FLOOR_CLASSES = new Set([3, 28]);
+export const FLOOR_CLASSES = new Set([3, 28]);
 
 // Returns Int16Array(H*W): ADE20K class id at the requested output H×W.
 export async function segmentClasses(ort, session, imgEl, H, W) {
@@ -47,12 +47,4 @@ export async function segmentClasses(ort, session, imgEl, H, W) {
     }
   }
   return seg;
-}
-
-// Returns Uint8Array(H*W): 1 where floor, at the requested output H×W.
-export async function segmentFloor(ort, session, imgEl, H, W) {
-  const seg = await segmentClasses(ort, session, imgEl, H, W);
-  const floor = new Uint8Array(H * W);
-  for (let p = 0; p < H * W; p++) floor[p] = FLOOR_CLASSES.has(seg[p]) ? 1 : 0;
-  return floor;
 }

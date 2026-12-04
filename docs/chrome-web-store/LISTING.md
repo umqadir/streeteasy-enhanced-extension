@@ -32,12 +32,12 @@ CRIME STATS
 • Views for ambient risk, residents, area, raw count, and time window
 • Bundled NYPD complaint data from NYC Open Data
 
-PHOTO AREA ESTIMATES
-• Analyze listing photos one at a time
-• Label photos with room names to keep them organized
-• Runs locally in Chrome, using WebGPU when available and CPU fallback otherwise
-• Uses floor segmentation, depth, floor-plane fitting, and room-layout completion
-• Downloads model data from Hugging Face once and caches it
+FLOOR-AREA ESTIMATES
+• Estimate the floor area of the listing photo on screen, from a row under the photo gallery
+• Optionally label photos with room names; the side panel lists your estimates
+• Runs in Chrome, using WebGPU when available and the CPU otherwise
+• Uses floor segmentation, metric depth, floor-plane fitting, and room-layout completion
+• Downloads the two model files (about 156 MB) from Hugging Face once and caches them
 
 PRIVACY AND NOTES
 • No account, analytics, or tracking
@@ -61,8 +61,8 @@ https://github.com/umqadir/streeteasy-enhanced-extension/issues
 ```
 
 **Screenshots** (1280×800, in `screenshots/`)
-1. `01-crime-in-context.png` - crime module on a real listing
-2. `02-room-sqft.png` - side panel room estimate
+1. `01-crime-in-context.png` - crime panel on a real listing (2.2 interface)
+2. `02-room-sqft.png` - side panel room estimate (2.2 interface)
 3. `03-how-it-works.png` - floor segmentation / computer vision
 
 ---
@@ -79,10 +79,9 @@ SleepEasy augments StreetEasy NYC listing pages with neighborhood crime statisti
 | Permission | Justification to paste |
 |---|---|
 | `storage` | Saves the user's analyzed photos, room labels, and extension settings locally on their device. No data leaves the browser. |
-| `sidePanel` | Provides the side-panel UI where users label listing photos and view square-footage estimates. |
-| `activeTab` | Lets the extension read the current StreetEasy listing the user is viewing so it can show stats for that listing. |
-| Host access to `streeteasy.com` (content scripts) | The extension only runs on StreetEasy listing pages, where it reads listing details and injects the crime module and photo controls. |
-| Host access to `photos.zillowstatic.com` / `images.streeteasy.com` | Fetches the listing's own photos so the room-area model can analyze them on the user's device. The images are not stored or transmitted anywhere. |
+| `sidePanel` | The side panel runs the floor-area model and lists the user's estimates and room labels. |
+| Host access to `streeteasy.com` (content scripts) | The extension runs on StreetEasy pages, where it reads listing details and adds the crime panel and the photo row to listing pages. |
+| Host access to `photos.zillowstatic.com` | Downloads the listing's own photo so the room-area model can analyze it on the user's device. The image is not stored or transmitted anywhere. |
 | Host access to `huggingface.co` / `hf.co` | Downloads the open-source model files (data, not code) once, then caches them. No user data is sent. |
 
 **Remote code:** No. All executable code (JavaScript and WebAssembly) ships in the package. Only model weight files (data) are fetched from Hugging Face and cached.

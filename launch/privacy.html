@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SleepEasy — Privacy Policy</title>
-  <meta name="description" content="SleepEasy privacy policy: no accounts, no analytics, no data collection. Everything runs on your device." />
+  <meta name="description" content="SleepEasy privacy policy: no accounts, no analytics, no data collection." />
 
   <link rel="icon" href="./assets/icon.png" />
 
@@ -29,27 +29,28 @@
 
   <main class="prose">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: June 12, 2026</p>
+    <p class="updated">Last updated: December 4, 2026</p>
 
     <p>
       <strong>The short version:</strong> SleepEasy has no accounts, no analytics, and
       no servers it reports to. It does not collect, transmit, or sell any personal
-      information. Everything happens on your own device.
+      information. The only network requests it makes are file downloads, listed below.
     </p>
 
     <h2>What SleepEasy does</h2>
-    <p>SleepEasy is a Chrome extension that adds neighborhood crime context and AI-estimated room square footage to StreetEasy NYC listing pages. It is an independent project and is not affiliated with StreetEasy, Zillow Group, the NYPD, or the City of New York.</p>
+    <p>SleepEasy is a Chrome extension that adds neighborhood crime statistics and photo-based floor-area estimates to StreetEasy NYC listing pages. It is an independent project and is not affiliated with StreetEasy, Zillow Group, the NYPD, or the City of New York.</p>
 
     <h2>Information the extension handles</h2>
     <ul>
-      <li><strong>Listing page content.</strong> On a StreetEasy listing, the extension reads the page to find the listing's map coordinates and photos. This reading happens entirely in your browser.</li>
-      <li><strong>Your room groupings and settings.</strong> When you group listing photos into rooms or change settings, those choices are saved locally using Chrome's <code>storage.local</code> on your device. They are never uploaded.</li>
+      <li><strong>Listing page content.</strong> On a StreetEasy listing, the extension reads the page to find the listing's map coordinates, address and photos. This reading happens entirely in your browser.</li>
+      <li><strong>Your estimates, labels and settings.</strong> Photos you estimate or label, the results, and your settings are saved with Chrome's <code>storage.local</code> on your device. They are never uploaded.</li>
     </ul>
 
     <h2>What is transmitted, and to whom</h2>
     <ul>
       <li><strong>Crime statistics: nothing leaves your browser.</strong> Crime data ships inside the extension as static files. Mapping a listing to its neighborhood and its statistics is computed locally. No network request is made.</li>
-      <li><strong>Square-footage estimation: on your device.</strong> When you analyze a room, the extension fetches the listing's own photos and runs a computer-vision model in your browser to estimate floor area. The model files download once from Hugging Face and are cached; your photos are analyzed locally and are not sent to the developer or any third party. An optional local backend (installed separately) adds a higher-accuracy multi-photo mode and runs only on <code>127.0.0.1</code>.</li>
+      <li><strong>Floor-area estimates.</strong> When you ask for an estimate, the extension downloads that listing photo from <code>photos.zillowstatic.com</code> (the image server StreetEasy uses) and runs computer-vision models in your browser. The first time, it downloads the two model files (about 156 MB) from Hugging Face (<code>huggingface.co</code> and its <code>hf.co</code> file servers) and caches them. These are plain file downloads; the photo and the results are not sent to the developer or any third party.</li>
+      <li><strong>Optional local backend.</strong> If you install the optional Python backend and select it in the side panel settings, the extension sends the photo's address to that backend on your own computer (<code>http://127.0.0.1:8787</code> by default), which downloads the photo and runs the estimate there.</li>
     </ul>
 
     <h2>What SleepEasy does not do</h2>
@@ -61,7 +62,7 @@
     </ul>
 
     <h2>Data retention and deletion</h2>
-    <p>Because all data stays on your device, you control it completely. Removing the extension, or clearing the extension's storage in <code>chrome://extensions</code>, deletes everything SleepEasy has saved. The local backend stores only model files and any analysis artifacts in folders on your computer, which you can delete at any time.</p>
+    <p>Everything SleepEasy saves stays on your device. Removing the extension, or clearing the extension's storage in <code>chrome://extensions</code>, deletes everything SleepEasy has saved. The local backend stores only model files and any analysis artifacts in folders on your computer, which you can delete at any time.</p>
 
     <h2>Third-party data sources</h2>
     <p>The bundled crime statistics are derived from public datasets — NYPD complaint data and neighborhood boundaries via <a href="https://opendata.cityofnewyork.us/" rel="noopener">NYC Open Data</a>, and population and workplace figures from the U.S. Census Bureau. These are compiled offline into static files; the extension does not contact these sources at runtime.</p>

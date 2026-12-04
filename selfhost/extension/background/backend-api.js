@@ -1,9 +1,6 @@
 /**
- * Client for the optional local square-footage backend.
- *
- * The backend is a Python HTTP server the user runs on their own machine
- * (default http://127.0.0.1:8787). The extension never contacts any other
- * host for photo analysis.
+ * Client for the optional local square-footage backend: a Python HTTP server
+ * the user runs on their own machine (default http://127.0.0.1:8787).
  *
  * Endpoints: GET /health, GET|POST /backend/config, POST /estimate/single
  */
@@ -13,12 +10,11 @@ const BACKEND_CONFIG_KEY = 'area:backend:config';
 export const DEFAULT_BACKEND_CONFIG = Object.freeze({
   baseUrl: 'http://127.0.0.1:8787',
   devicePolicy: 'auto',         // auto | cpu | mps
-  analysisBackend: 'auto',      // auto (local backend when reachable, else in-browser) | inbrowser | local
+  analysisBackend: 'inbrowser', // inbrowser | local | auto (local backend when reachable, else in-browser)
 });
 
 export class SqftEstimationAPI {
   constructor(options = {}) {
-    this.apiVersion = 'v2-local-client';
     this.config = this._sanitizeConfig({ ...DEFAULT_BACKEND_CONFIG, ...options });
     this._ready = this._loadConfig();
   }
@@ -46,7 +42,7 @@ export class SqftEstimationAPI {
       : 'auto';
     const analysisBackend = ['auto', 'inbrowser', 'local'].includes(String(config.analysisBackend))
       ? String(config.analysisBackend)
-      : 'auto';
+      : DEFAULT_BACKEND_CONFIG.analysisBackend;
     return {
       baseUrl,
       devicePolicy,
@@ -67,7 +63,9 @@ export class SqftEstimationAPI {
     await this.ready();
     this.config = this._sanitizeConfig({ ...this.config, ...nextConfig });
     await chrome.storage.local.set({ [BACKEND_CONFIG_KEY]: this.config });
-    await this._pushBackendConfig();
+    if (this.config.analysisBackend !== 'inbrowser') {
+      await this._pushBackendConfig().catch(() => {}); // the backend may not be running; health shows that
+    }
     return { ...this.config };
   }
 
