@@ -143,7 +143,8 @@
     const setProgress = (text) => { running.set(photoId, text); render(); };
     setProgress('Starting…');
     try {
-      if (!photosByListing.has(listingId)) await loadPhotos(listingId);
+      // Reload: the photo bar saves a photo just before asking for its estimate.
+      await loadPhotos(listingId);
       const photo = photosByListing.get(listingId)?.find(p => p.id === photoId);
       if (!photo) throw new Error('Photo is not saved.');
 

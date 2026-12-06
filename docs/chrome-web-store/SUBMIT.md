@@ -10,7 +10,7 @@ area estimates). No localhost permission.
 
 - **Upload package:** `sleepeasy-chrome-store-v2.3.0.zip`, built by `scripts/build-extension.sh` into `dist/`. Flat zip, with the manifest at the root.
 - **Listing copy:** every field, ready to paste: [LISTING.md](LISTING.md)
-- **Screenshots:** three 1280×800 PNGs: [screenshots/](screenshots/). They show the 2.2 interface; retake 01 and 02 before submitting 2.3.
+- **Screenshots:** four 1280×800 PNGs: [screenshots/](screenshots/). 01, 02 and 04 show 2.3.0 on StreetEasy listing pages captured in December 2026.
 - **Privacy policy (live):** https://umqadir.github.io/streeteasy-enhanced-extension/privacy.html
 
 ## Steps
@@ -18,7 +18,7 @@ area estimates). No localhost permission.
 1. **Sign in** to the [Developer Dashboard](https://chrome.google.com/webstore/devconsole) as `uzairq93@gmail.com`.
 2. **One-time registration** (first publish only): pay the **$5 USD** fee, accept the developer agreement.
 3. **Package**: upload `sleepeasy-chrome-store-v2.3.0.zip`.
-4. **Store listing**: paste from [LISTING.md](LISTING.md): name, summary, description, category (Shopping), language; upload the three screenshots; set homepage and support URLs.
+4. **Store listing**: paste from [LISTING.md](LISTING.md): name, summary, description, category (Shopping), language; upload the four screenshots; set homepage and support URLs.
 5. **Privacy practices**: paste the single-purpose statement and the permission justifications; mark every data-collection category "No"; set Remote code = No; check the three certifications; paste the privacy policy URL.
 6. **Distribution:** Public.
 7. **Submit for review.**

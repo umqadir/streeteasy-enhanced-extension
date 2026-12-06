@@ -15,7 +15,7 @@
   const PHOTO_HOST = 'photos.zillowstatic.com';
 
   const CSS = `
-    :host { margin: 12px 0 4px; }
+    :host { margin: 12px 0 4px; flex: 1 1 100%; min-width: 0; }
     .panel { border-top: 0; padding: 10px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
     .which { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
     .photo { font-weight: 600; white-space: nowrap; }
@@ -43,15 +43,28 @@
   let renderedUrl = null;
   let renderSkipped = false;
 
+  // StreetEasy has two listing galleries: a full-width fading carousel above the
+  // details ("premium-carousel") and an older one inside the left column
+  // ("media-carousel-component"). Later carousels on the page (e.g. property
+  // history) hold older photos, so take the first match.
   function heroCarousel() {
-    // The first carousel on the page is the listing's own gallery; later ones
-    // (e.g. property history) are older photos.
-    return document.querySelector('[data-testid="media-carousel-component"]');
+    return document.querySelector('[data-testid="premium-carousel"], [data-testid="media-carousel-component"]');
   }
 
+  // The full-width carousel sits in its own wrapper above the details grid; the
+  // row goes right after that wrapper. The older carousel sits in a hero cell at
+  // the top of the left column; the row goes at the end of that cell. (With the
+  // full-width carousel that cell is empty and overlaps the title, so it is not used.)
   function findAnchor() {
     const carousel = heroCarousel();
-    return carousel ? (carousel.closest('section') || carousel) : null;
+    if (!carousel) return null;
+    if (carousel.matches('[data-testid="premium-carousel"]')) return carousel.parentElement;
+    return document.querySelector('[class*="heroCarouselContainer"]') || carousel.closest('section') || carousel.parentElement;
+  }
+
+  function place(anchor, host) {
+    if (/heroCarouselContainer/.test(anchor.className)) anchor.append(host);
+    else anchor.insertAdjacentElement('afterend', host);
   }
 
   function normalizePhotoUrl(src) {
@@ -66,14 +79,14 @@
     }
   }
 
-  /** The gallery photo currently in view: Swiper's active slide, else the most visible one. */
+  /** The gallery photo currently in view: the marked active slide, else the most visible one. */
   function currentPhoto() {
     const carousel = heroCarousel();
     if (!carousel) return null;
     const imgs = [...carousel.querySelectorAll('img')].filter(img => normalizePhotoUrl(img.currentSrc || img.src));
     if (!imgs.length) return null;
 
-    let img = carousel.querySelector('.swiper-slide-active img');
+    let img = carousel.querySelector('[data-testid="active-slide"] img, .swiper-slide-active img');
     if (!img || !imgs.includes(img)) {
       const box = carousel.getBoundingClientRect();
       let best = -1;
@@ -220,14 +233,14 @@
     if (!isListingPage()) return;
     listingId = listingIdFromPath();
     panel = createPanel('sleepeasy-photos', CSS);
-    unmount = mount(panel.host, findAnchor);
+    unmount = mount(panel.host, findAnchor, place);
 
     let timer = null;
     observer = new MutationObserver(() => {
       clearTimeout(timer);
       timer = setTimeout(onCarouselChange, 150);
     });
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'src'] });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'src', 'data-testid'] });
     onCarouselChange();
 
     const res = await send({ type: 'GET_ANNOTATIONS', listingId });

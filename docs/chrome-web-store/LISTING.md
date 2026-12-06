@@ -61,9 +61,10 @@ https://github.com/umqadir/streeteasy-enhanced-extension/issues
 ```
 
 **Screenshots** (1280×800, in `screenshots/`)
-1. `01-crime-in-context.png` - crime panel on a real listing (2.2 interface)
-2. `02-room-sqft.png` - side panel room estimate (2.2 interface)
+1. `01-crime-panel.png` - crime panel on a Queens rental listing
+2. `02-room-size.png` - photo row with a finished floor-area estimate under the listing's gallery
 3. `03-how-it-works.png` - floor segmentation / computer vision
+4. `04-crime-co-op.png` - crime panel on a Manhattan co-op listing
 
 ---
 

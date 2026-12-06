@@ -16,7 +16,8 @@
   }
 
   function isListingPage() {
-    return /^\/(building|rental|sale)\//.test(location.pathname);
+    // /media_gallery is the full-screen photo grid, not a listing page.
+    return /^\/(building|rental|sale)\//.test(location.pathname) && !/\/media_gallery\/?$/.test(location.pathname);
   }
 
   // ── SPA navigation ──
@@ -61,11 +62,26 @@
       if (m.host.isConnected) continue;
       const anchor = m.findAnchor();
       if (!anchor) continue;
-      blockFlowAncestor(anchor).insertAdjacentElement('afterend', m.host);
-      // The shadow root doesn't inherit page styles; use the page's body-text font.
-      m.host.style.setProperty('--se-font', pageFont(anchor));
+      if (m.place) m.place(anchor, m.host);
+      else blockFlowAncestor(anchor).insertAdjacentElement('afterend', m.host);
+      m.anchor = anchor;
+      setFont(m);
     }
     fitEdges();
+  }
+
+  // The shadow root doesn't inherit page styles; use the page's body-text font.
+  function setFont(m) {
+    m.host.style.setProperty('--se-font', pageFont(m.anchor));
+  }
+
+  // The page's stylesheets can still be loading when the panels first mount;
+  // read the font and edges again once they have.
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', () => {
+      for (const m of mounts) if (m.anchor) setFont(m);
+      fitEdges();
+    }, { once: true });
   }
 
   // StreetEasy sets its content font on text elements, not on containers, so
@@ -90,20 +106,24 @@
     return ds ? `${ds}, ${fallback}` : fallback;
   }
 
-  // On narrow layouts some anchors are full-bleed; give a panel that spans the
-  // whole viewport the page's usual side margin.
+  // Some anchors are full-bleed (the full-width gallery, narrow layouts); give a
+  // panel that spans the whole viewport the same side margins as the listing's title.
   function fitEdges() {
+    const title = document.querySelector('main h1')?.getBoundingClientRect();
+    const maxInset = Math.round(document.documentElement.clientWidth / 4);
+    const inset = title && title.width > 0 ? Math.min(maxInset, Math.max(0, Math.round(title.left))) : 16;
     for (const { host } of mounts) {
       if (!host.isConnected) continue;
       const r = host.getBoundingClientRect();
       const edge = r.left <= 1 && r.right >= document.documentElement.clientWidth - 1;
-      host.style.setProperty('--se-edge', edge ? '16px' : '0px');
+      host.style.setProperty('--se-edge', edge ? `${inset || 16}px` : '0px');
     }
   }
   window.addEventListener('resize', () => requestAnimationFrame(fitEdges));
 
-  function mount(host, findAnchor) {
-    const m = { host, findAnchor };
+  /** place(anchor, host), if given, inserts the host; by default it goes after the anchor's block. */
+  function mount(host, findAnchor, place) {
+    const m = { host, findAnchor, place };
     mounts.add(m);
     if (!observer) {
       observer = new MutationObserver(() => {
