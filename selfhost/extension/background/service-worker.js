@@ -57,7 +57,7 @@ async function analyze(listingId, photo, windowId, panelOpening) {
       if (!Number.isFinite(sqft)) throw new Error('The local backend returned no estimate.');
       await storage.updatePhoto(listingId, photo.id, {
         estimatedSqft: Math.max(0, Math.round(sqft)), pipeline: estimate?.pipeline || 'local-backend',
-        analyzedAt: Date.now(), error: null, errorAt: null,
+        basis: null, analyzedAt: Date.now(), error: null, errorAt: null,
       });
     } catch (err) {
       await storage.updatePhoto(listingId, photo.id, { error: err?.message || String(err), errorAt: Date.now() });
@@ -104,6 +104,7 @@ const handlers = {
   async SET_PHOTO_ESTIMATE(msg) {
     await storage.updatePhoto(msg.listingId, msg.photoId, {
       estimatedSqft: Math.max(0, Math.round(Number(msg.sqft) || 0)), pipeline: 'inbrowser',
+      basis: ['room', 'room-low', 'visible'].includes(msg.basis) ? msg.basis : null,
       analyzedAt: Date.now(), error: null, errorAt: null,
     });
     await broadcastState(msg.listingId);

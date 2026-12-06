@@ -80,6 +80,7 @@ details[open] > summary .chevron { transform: rotate(90deg); }
 .photo-label:focus { border-color: #bdbdbd; }
 .sqft { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .sqft strong { font-weight: 600; }
+.sqft .basis { display: block; font-size: 11px; color: #62646a; white-space: normal; }
 .sqft .btn { padding: 3px 8px; font-size: 12px; }
 .photo-error { grid-column: 2 / -1; font-size: 12px; color: #a3261b; }
 .remove { border: 0; background: none; color: #8a8a8a; cursor: pointer; border-radius: 4px; width: 24px; height: 24px; line-height: 1; font-size: 16px; }

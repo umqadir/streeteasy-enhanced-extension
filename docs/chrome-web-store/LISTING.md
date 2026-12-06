@@ -27,7 +27,7 @@ Adds NYC crime stats and local room-size estimates to StreetEasy listing pages.
 SleepEasy adds neighborhood crime stats and photo-based room-size estimates to StreetEasy NYC listings.
 
 CRIME STATS
-• Murder, felony assault, and property crime for the listing's neighborhood
+• Felony assault, robbery, property crime, and murder for the listing's neighborhood
 • Rank across 197 NYC neighborhoods and comparison with the citywide rate
 • Views for ambient risk, residents, area, raw count, and time window
 • Bundled NYPD complaint data from NYC Open Data

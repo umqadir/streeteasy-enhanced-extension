@@ -6,7 +6,11 @@
  *
  *   area:listings        { [listingId]: { id, url, address, createdAt, updatedAt } }
  *   area:photos:<id>     [ { id, photoUrl, position, label, estimatedSqft, pipeline,
- *                            analyzedAt, error, errorAt } ]
+ *                            basis, analyzedAt, error, errorAt } ]
+ *
+ * basis: what the estimate covers: 'room' (floor completed out to the walls),
+ * 'room-low' (the same, low confidence), 'visible' (only the floor in the
+ * photo), or null (local backend, or estimated by an older version).
  */
 
 const LISTINGS_KEY = 'area:listings';
@@ -89,6 +93,7 @@ export class ListingStorage {
       photoUrl: photo.photoUrl,
       label: photo.label || '',
       sqft: photo.estimatedSqft,
+      basis: photo.basis || null,
       analyzedAt: photo.analyzedAt || null,
       error: photo.error || null,
       errorAt: photo.errorAt || null,

@@ -15,9 +15,14 @@
 
   const METRICS = [
     ['felonyAssault', 'Felony assault'],
+    ['robbery', 'Robbery'],
     ['propertyCrime', 'Property crime'],
     ['murder', 'Murder'],
   ];
+
+  // Below this many incidents a neighborhood is not ranked: one or two
+  // incidents more or less would move it far up or down the list.
+  const MIN_RANK_COUNT = 10;
 
   const MEASURE_NOTES = {
     ambient: 'Ambient risk index: incidents per 100,000 people present on an average day. Residents count for 16 hours a day and people who work in the neighborhood for 8, so business districts are not inflated by a small resident count.',
@@ -82,11 +87,19 @@
     const value = m.value ?? null;
     const unit = stats.measureDefs[measure]?.unit || '';
     const shown = measure === 'count' ? formatNumber(value) : formatRate(value);
-    const multiple = formatCityMultiple(value, stats.city?.[key]?.[measure]);
+    const count = Number(stats.metrics[key]?.count);
+    const incidents = Number.isFinite(count) ? `${formatNumber(count)} incident${count === 1 ? '' : 's'}` : null;
+    const rankable = Number.isFinite(count) && count >= MIN_RANK_COUNT;
     const bits = [];
-    if (m.riskRank && m.total) bits.push(`#${m.riskRank} of ${m.total}`);
-    if (multiple) bits.push(`${multiple} NYC rate`);
-    const p = m.riskRank && m.total > 1 ? (m.riskRank - 1) / (m.total - 1) : null;
+    if (!rankable) {
+      if (incidents) bits.push(`${incidents}, too few to rank`);
+    } else {
+      const multiple = formatCityMultiple(value, stats.city?.[key]?.[measure]);
+      if (m.riskRank && m.total) bits.push(`#${m.riskRank} of ${m.total}`);
+      if (multiple) bits.push(`${multiple} NYC rate`);
+      if (measure !== 'count') bits.push(incidents);
+    }
+    const p = rankable && m.riskRank && m.total > 1 ? (m.riskRank - 1) / (m.total - 1) : null;
     return `
       <div class="metric">
         <span class="name">${label}</span>
@@ -137,7 +150,7 @@
         <details>
           <summary>How this is calculated</summary>
           <p>${escapeHtml(MEASURE_NOTES[measure] || '')} Counts cover the ${escapeHtml(windowLabel)}; they are not annualized.</p>
-          <p>The listing's map location is matched to its official NYC Neighborhood Tabulation Area, which can differ from StreetEasy's neighborhood name. Rank #1 is the lowest of all ranked NYC neighborhoods; "× NYC rate" compares with the citywide figure for the same measure.</p>
+          <p>The listing's map location is matched to its official NYC Neighborhood Tabulation Area, which can differ from StreetEasy's neighborhood name. Rank #1 is the lowest of all ranked NYC neighborhoods; "× NYC rate" compares with the citywide figure for the same measure. A neighborhood with fewer than ${MIN_RANK_COUNT} incidents in the period is not ranked, because a single incident would move it far up or down the list. Property crime is burglary, grand larceny and vehicle theft. Rape is not shown.</p>
           <p>Past incidents do not predict future safety.</p>
         </details>
       </section>`;

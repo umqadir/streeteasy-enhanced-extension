@@ -19,6 +19,9 @@
 
   const send = (message) => chrome.runtime.sendMessage(message).catch(err => ({ success: false, error: err?.message || String(err) }));
 
+  // What an estimate covers (see lib/sqft/pipeline.js).
+  const BASIS_LABELS = { room: 'whole room', 'room-low': 'whole room, low confidence', visible: 'visible floor only' };
+
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -107,7 +110,8 @@
     if (running.has(photo.id)) {
       sqft = `<span class="muted"><span class="spinner"></span> ${escapeHtml(running.get(photo.id))}</span>`;
     } else if (photo.estimatedSqft != null) {
-      sqft = `<strong>${photo.estimatedSqft.toLocaleString('en-US')}</strong> sq ft`;
+      const basis = BASIS_LABELS[photo.basis];
+      sqft = `<strong>${photo.estimatedSqft.toLocaleString('en-US')}</strong> sq ft${basis ? ` <span class="basis">${escapeHtml(basis)}</span>` : ''}`;
     } else {
       sqft = `<button class="btn" type="button" data-action="estimate" ${ids}>Estimate</button>`;
     }
@@ -154,7 +158,9 @@
       const result = await estimate(await fetchImage(photo.photoUrl), { tokens: 1200 });
       if (!result?.ok || !Number.isFinite(result.sqft) || result.sqft <= 0) throw new Error('No floor found in this photo.');
       running.delete(photoId);
-      await send({ type: 'SET_PHOTO_ESTIMATE', listingId, photoId, sqft: result.sqft });
+      // Whole room when the walls could be fitted, otherwise only the floor the photo shows.
+      const basis = result.wallToWallSqft == null ? 'visible' : result.status === 'completed' ? 'room' : 'room-low';
+      await send({ type: 'SET_PHOTO_ESTIMATE', listingId, photoId, sqft: result.sqft, basis });
     } catch (err) {
       running.delete(photoId);
       await send({ type: 'SET_PHOTO_ERROR', listingId, photoId, error: err?.message || String(err) });
