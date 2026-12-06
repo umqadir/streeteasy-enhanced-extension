@@ -14,6 +14,9 @@
   // Listing photos are served from Zillow's image CDN.
   const PHOTO_HOST = 'photos.zillowstatic.com';
 
+  // What an estimate covers: the floor completed out to the walls, or only the floor the photo shows.
+  const BASIS_LABELS = { room: 'whole room', 'room-low': 'whole room, low confidence', visible: 'visible floor only' };
+
   const CSS = `
     :host { margin: 12px 0 4px; flex: 1 1 100%; min-width: 0; }
     .panel { border-top: 0; padding: 10px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
@@ -23,6 +26,7 @@
     .label { width: 150px; }
     .result { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .result strong { font-size: 16px; font-weight: 600; }
+    .result .basis { font-size: 12px; color: #62646a; }
     .status { flex-basis: 100%; font-size: 12px; }
     .status:empty { display: none; }
     @container (max-width: 520px) {
@@ -132,7 +136,8 @@
     if (isPending) {
       result = '<span class="result muted"><span class="spinner"></span> Estimating…</span>';
     } else if (ann?.sqft != null) {
-      result = `<span class="result"><strong>${ann.sqft.toLocaleString('en-US')}</strong> sq ft</span>
+      const basis = BASIS_LABELS[ann.basis];
+      result = `<span class="result"><strong>${ann.sqft.toLocaleString('en-US')}</strong> sq ft${basis ? ` <span class="basis">${escapeHtml(basis)}</span>` : ''}</span>
         <button class="btn estimate" type="button">Re-estimate</button>`;
     } else {
       result = '<button class="btn estimate" type="button">Estimate floor area</button>';

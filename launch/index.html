@@ -59,15 +59,19 @@
 
         <div class="m-metric">
           <div class="m-line"><span class="m-name">Felony assault</span><span class="m-value"><strong>222.2</strong> <em>/ 100k present</em></span></div>
-          <div class="m-sub"><span class="m-track"><span class="m-dot" style="--p:0.071"></span></span><span class="m-rank">#15 of 197 · 0.3× NYC rate</span></div>
+          <div class="m-sub"><span class="m-track"><span class="m-dot" style="--p:0.071"></span></span><span class="m-rank">#15 of 197 · 0.3× NYC rate · 142 incidents</span></div>
+        </div>
+        <div class="m-metric">
+          <div class="m-line"><span class="m-name">Robbery</span><span class="m-value"><strong>145.5</strong> <em>/ 100k present</em></span></div>
+          <div class="m-sub"><span class="m-track"><span class="m-dot" style="--p:0.189"></span></span><span class="m-rank">#38 of 197 · 0.4× NYC rate · 93 incidents</span></div>
         </div>
         <div class="m-metric">
           <div class="m-line"><span class="m-name">Property crime</span><span class="m-value"><strong>1,369</strong> <em>/ 100k present</em></span></div>
-          <div class="m-sub"><span class="m-track"><span class="m-dot" style="--p:0.301"></span></span><span class="m-rank">#60 of 197 · 0.7× NYC rate</span></div>
+          <div class="m-sub"><span class="m-track"><span class="m-dot" style="--p:0.301"></span></span><span class="m-rank">#60 of 197 · 0.7× NYC rate · 875 incidents</span></div>
         </div>
         <div class="m-metric">
           <div class="m-line"><span class="m-name">Murder</span><span class="m-value"><strong>0.0</strong> <em>/ 100k present</em></span></div>
-          <div class="m-sub"><span class="m-track"><span class="m-dot" style="--p:0.000"></span></span><span class="m-rank">#1 of 197 · 0.0× NYC rate</span></div>
+          <div class="m-sub"><span class="m-track empty"></span><span class="m-rank">0 incidents, too few to rank</span></div>
         </div>
 
         <div class="m-controls">
@@ -84,9 +88,12 @@
       <h2>Per-neighborhood crime, ranked across NYC.</h2>
       <p>
         The listing's map coordinates, read from the page, are matched to its
-        NYC Neighborhood Tabulation Area. The panel shows murder, felony assault
-        and property crime for that neighborhood, ranked against the 197
-        neighborhoods in the data and compared with the citywide rate.
+        NYC Neighborhood Tabulation Area. The panel shows felony assault,
+        robbery, property crime (burglary, grand larceny and vehicle theft) and
+        murder for that neighborhood, ranked against the 197 neighborhoods in
+        the data and compared with the citywide rate. A neighborhood with fewer
+        than 10 incidents of a type in the period shows its count without a
+        rank, since one incident more or less would move it far along the list.
       </p>
       <p>
         The default measure is an ambient risk index: incidents per 100,000
@@ -110,7 +117,8 @@
         floor area of the photo on screen. A segmentation model (SegFormer-B0)
         finds the floor, a depth model (MoGe-2) recovers metric 3D geometry, and
         the floor is extended out to the walls where the room's layout can be
-        inferred; otherwise the estimate covers the visible floor only. It is
+        inferred; otherwise the estimate covers the visible floor only, and the
+        result says which. It is
         meant for interior room photos; exteriors and floor plans give
         meaningless numbers. Labels such as “Bedroom” only organize photos in
         the side panel.

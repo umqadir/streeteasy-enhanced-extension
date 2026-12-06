@@ -205,6 +205,8 @@ strong { font-weight: 600; }
   background: linear-gradient(90deg, var(--green), var(--sand) 55%, var(--clay));
 }
 
+.m-track.empty { background: #e3e3e3; }
+
 .m-dot {
   position: absolute;
   top: 50%;

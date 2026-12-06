@@ -92,6 +92,7 @@ const CONFIG = {
   CRIME_CATEGORIES: {
     murder: ['MURDER & NON-NEGL. MANSLAUGHTER'],
     felonyAssault: ['FELONY ASSAULT'],
+    robbery: ['ROBBERY'],
     // Property crime index (felony-level property offenses)
     propertyCrime: ['BURGLARY', 'GRAND LARCENY', 'GRAND LARCENY OF MOTOR VEHICLE']
   },
@@ -880,6 +881,7 @@ async function compile() {
       const labels = {
         murder: 'Murder',
         felonyAssault: 'Felony Assault',
+        robbery: 'Robbery',
         propertyCrime: 'Property Crime'
       };
 
