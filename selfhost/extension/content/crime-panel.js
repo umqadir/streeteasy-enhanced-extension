@@ -63,6 +63,8 @@
     if (summary) return summary;
     const details = document.querySelector('[data-testid="propertyDetails"]');
     if (details) return details;
+    const building = document.querySelector('[data-testid="building-summary-component"]');
+    if (building) return building;
     const info = document.querySelector('[data-testid="home-info-section"]');
     if (info) return info.lastElementChild || info;
     const h1 = document.querySelector('main h1');
