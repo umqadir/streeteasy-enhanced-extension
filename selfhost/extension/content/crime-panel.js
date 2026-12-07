@@ -150,7 +150,7 @@
         <details>
           <summary>How this is calculated</summary>
           <p>${escapeHtml(MEASURE_NOTES[measure] || '')} Counts cover the ${escapeHtml(windowLabel)}; they are not annualized.</p>
-          <p>The listing's map location is matched to its official NYC Neighborhood Tabulation Area, which can differ from StreetEasy's neighborhood name. Rank #1 is the lowest of all ranked NYC neighborhoods; "× NYC rate" compares with the citywide figure for the same measure. A neighborhood with fewer than ${MIN_RANK_COUNT} incidents in the period is not ranked, because a single incident would move it far up or down the list. Property crime is burglary, grand larceny and vehicle theft. Rape is not shown.</p>
+          <p>The listing's map location is matched to its official NYC Neighborhood Tabulation Area, which can differ from StreetEasy's neighborhood name. Rank #1 is the lowest of all ranked NYC neighborhoods; "× NYC rate" compares with the citywide figure for the same measure. A neighborhood with fewer than ${MIN_RANK_COUNT} incidents in the period is not ranked, because a single incident would move it far up or down the list. Property crime is burglary, grand larceny and vehicle theft.</p>
           <p>Past incidents do not predict future safety.</p>
         </details>
       </section>`;
