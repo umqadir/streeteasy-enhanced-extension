@@ -2,7 +2,7 @@
 
 Chrome extension (Manifest V3) for StreetEasy listing pages in New York City. It adds two things to a listing:
 
-- **Neighborhood crime statistics.** The listing's map coordinates, read from the page, are matched to its NYC Neighborhood Tabulation Area (NTA). A panel in the listing details shows felony assault, robbery, property crime (burglary, grand larceny and vehicle theft) and murder for that NTA, ranked against the 197 NTAs in the data and compared with the citywide rate. An NTA with fewer than 10 incidents of a type in the period shows its count without a rank.
+- **Neighborhood crime statistics.** The listing's map coordinates, read from the page, are matched to its NYC Neighborhood Tabulation Area (NTA). A panel in the listing details shows felony assault, robbery, property crime (burglary, grand larceny and vehicle theft) and murder for that NTA, ranked against the 197 NTAs in the data and compared with the citywide rate. An NTA with fewer than 10 incidents of a type in the period shows its count without a rank. Rape is not included.
 - **Floor area from a photo.** A row under the photo gallery estimates the floor area of the photo on screen and says whether the number covers the whole room or only the floor visible in the photo. Results and optional room labels are listed in the extension's side panel.
 
 ## Install

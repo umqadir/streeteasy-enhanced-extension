@@ -4,7 +4,7 @@ SleepEasy (StreetEasy enhanced extension) is a completed portfolio project, firs
 
 Published artifacts: the public repo (umqadir/streeteasy-enhanced-extension), the GitHub Pages landing site (https://umqadir.github.io/streeteasy-enhanced-extension/, including /privacy.html, deployed from `launch/`), and GitHub releases. Each release carries two zips built by `scripts/build-extension.sh`: `sleepeasy-extension.zip` (an `extension/` folder for Load unpacked) and `sleepeasy-chrome-store-v<version>.zip` (flat, manifest at the root, no localhost permissions, for store upload).
 
-Version 2.4.0 (December 2026) is the latest GitHub release. It handles both StreetEasy listing galleries seen in December 2026: the full-width fading carousel and the older carousel in the left column.
+Version 2.4.1 (December 2026) is the latest GitHub release. It handles both StreetEasy listing galleries seen in December 2026: the full-width fading carousel and the older carousel in the left column.
 
 The bundled crime data runs through 2026-09-30, the latest date in NYC Open Data when compiled on 2026-12-04. To refresh it, run `node scripts/compile-data.js`; the historic dataset (qgea-i56i) can take several minutes to answer.
 
